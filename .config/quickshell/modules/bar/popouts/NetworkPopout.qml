@@ -91,7 +91,7 @@ Item {
         rows.clear();
         byName = {};
         refresh();
-        if (here && wifi)
+        if (here && wifi && Net.wifiOn)
             wifi.scannerEnabled = true;
     }
 
@@ -112,31 +112,30 @@ Item {
         refresh();
     }
 
-    // Scan only once the panel has settled, so the first results don't jolt the opening
-    // Unknown networks drop out of the list while the scanner is off, so it keeps
-    // running for a while after the panel closes
+    // Scan only while the popout is open and Wi-Fi is enabled; stop immediately on close
+    // to prevent background D-Bus property storms on disconnected Wi-Fi adapters.
     property bool scanning: false
     onScanningChanged: if (wifi) wifi.scannerEnabled = scanning
 
     Timer {
         interval: Theme.animSpatial
-        running: root.here
+        running: root.here && Net.wifiOn
         onTriggered: root.scanning = true
-    }
-
-    Timer {
-        id: scanIdle
-        interval: 120000
-        onTriggered: root.scanning = false
     }
 
     Connections {
         target: root
         function onHereChanged() {
-            if (root.here)
-                scanIdle.stop();
-            else
-                scanIdle.restart();
+            if (!root.here)
+                root.scanning = false;
+        }
+    }
+
+    Connections {
+        target: Net
+        function onWifiOnChanged() {
+            if (!Net.wifiOn)
+                root.scanning = false;
         }
     }
 
