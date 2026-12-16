@@ -164,8 +164,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE h) {
     nameHook    = hook("setCursorFromName", (void*)&onName);
     surfaceHook = hook("setCursorSurface", (void*)&onSurface);
     themeHook   = hook("changeTheme", (void*)&onTheme);
-    settleTimer = wl_event_loop_add_timer(g_pCompositor->m_wlEventLoop, settle, nullptr);
-    returnTimer = wl_event_loop_add_timer(g_pCompositor->m_wlEventLoop, finishReturn, nullptr);
+    settleTimer = wl_event_loop_add_timer(Core::compositor()->m_wlEventLoop, settle, nullptr);
+    returnTimer = wl_event_loop_add_timer(Core::compositor()->m_wlEventLoop, finishReturn, nullptr);
     clickListener = Event::bus()->m_events.input.mouse.button.listen([](IPointer::SButtonEvent e, Event::SCallbackInfo&) {
         const bool down = e.state == WL_POINTER_BUTTON_STATE_PRESSED;
         postEvent("cursorclick", down ? "1" : "0");
